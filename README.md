@@ -1,4 +1,4 @@
-# Gali - a clinically validated Hebrew medical assistant
+# Gali - a Hebrew medical assistant in a clinical study
 
 **Gali** is an LLM assistant for the Obstetrics and Gynecology department at Wolfson Medical Center, a public hospital in Israel. It answers patients' questions during home-based medical treatment, in Hebrew, from a knowledge base curated by the department's physicians. It is live in an ongoing prospective clinical study.
 
