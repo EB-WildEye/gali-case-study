@@ -16,7 +16,7 @@
 
 **Role:** co-author of the Gali 1 study, and sole engineer - architecture, backend, frontend, infrastructure, security, validation tooling and deployment. Clinical content and rulings by the department's physicians; architecture reviewed with the hospital's software architect.
 
-**Stack:** AWS Bedrock · Claude Sonnet 4.5 with Claude Haiku 4.5 fallback · Bedrock Knowledge Bases · Lambda - Python 3.12 · API Gateway · DynamoDB · S3 · EventBridge · SES · CloudWatch · SAM · React 19 · TypeScript · Vite · Tailwind · AWS Amplify
+**Stack:** Serverless RAG on AWS Bedrock · Claude Sonnet 4.5 with Claude Haiku 4.5 fallback · Bedrock Knowledge Bases · Lambda - Python 3.12 · API Gateway · DynamoDB · S3 · EventBridge · SES · CloudWatch · SAM · React 19 · TypeScript · Vite · Tailwind · AWS Amplify
 
 ---
 
@@ -83,6 +83,15 @@ flowchart LR
 ```
 
 Fully serverless: no server to maintain, conversations expire automatically after 24 hours, and a nightly export sends the day's conversations to the research team, deleting them only after a confirmed send.
+
+## RAG on Bedrock
+
+Both Galis run on a fully serverless architecture and answer through retrieval-augmented generation on AWS Bedrock:
+
+- **Source documents** approved by the physicians live in S3, and every upload triggers ingestion into a **Bedrock Knowledge Base**.
+- **Embeddings:** Cohere Embed Multilingual v3 at 1024 dimensions, with hierarchical chunking of about 500-token parent chunks and 150-token child chunks, stored in a **vector database**.
+- **Retrieval:** each answer is generated from the passages found by vector search, passed to the model as data, separate from its instructions.
+- **Isolation:** each assistant has its own Knowledge Base and vector store, so Gali 2 never retrieves Gali 1's content.
 
 ## The answer pipeline
 
