@@ -1,0 +1,102 @@
+# Gali - a clinically validated Hebrew medical assistant
+
+**Gali** is an LLM assistant for the Obstetrics and Gynecology department at a public hospital in Israel. It answers patients' questions during home-based medical treatment, in Hebrew, from a knowledge base curated by the department's physicians. It is live in an ongoing prospective clinical study.
+
+> The source code is private and belongs to the hospital. This page describes the system, the engineering decisions behind it and its results.
+
+**Role:** sole engineer - architecture, backend, frontend, infrastructure, security, validation tooling and deployment. Clinical content and rulings by the department's physicians; architecture reviewed with the hospital's software architect.
+
+**Stack:** AWS Bedrock · Claude Sonnet 4.5 with Claude Haiku 4.5 fallback · Bedrock Knowledge Bases · Lambda - Python 3.12 · API Gateway · DynamoDB · S3 · EventBridge · SES · CloudWatch · SAM · React 19 · TypeScript · Vite · Tailwind · AWS Amplify
+
+---
+
+## Status
+
+| | |
+|---|---|
+| **Gali 1** | In a Helsinki-approved prospective clinical study, for patients after medical abortion or medical management of missed miscarriage |
+| **Gali 2** | In development - a non-diagnostic information assistant for girls and teenagers: puberty, anatomy, the gynecological exam, contraception and STIs |
+| **Shared platform** | One backend serving both assistants, each with its own site, knowledge base, conversations and safety rules |
+
+## Preliminary clinical results
+
+From the study's preliminary results abstract, *"Feasibility, Usability, and Patient Satisfaction with an AI-Based Digital Assistant for Medical Abortion and Medical Management of Missed Miscarriage: Preliminary Results"*:
+
+- **37** patients enrolled, **12** completed the follow-up questionnaire
+- **87.5%** of users reported ease of use
+- **75%** found the information useful, **75%** were satisfied and **75%** used Gali repeatedly
+- Users' understanding of what to expect rose from **4.00 to 4.63**
+
+The study is ongoing; larger-scale evaluation is planned.
+
+---
+
+## The problem
+
+Patients treated at home look for answers in general-purpose chatbots, which can be wrong, unsafe or not suited to their situation. A medical assistant has to do more than answer well: it must recognise a red flag and send the patient to the ER, never invent a drug, a dose or a phone number, and behave the same way every time so physicians can validate it.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Patient] --> FE[React site<br/>AWS Amplify]
+    FE -->|HTTPS| API[API Gateway]
+    API --> CHAT[Chat Lambda]
+    API --> HIST[History Lambda]
+    CHAT --> CLS[Triage classifier<br/>Claude on Bedrock]
+    CHAT --> KB[Bedrock Knowledge Base<br/>multilingual embeddings]
+    CHAT --> GEN[Answer model<br/>Claude Sonnet, Haiku fallback]
+    CHAT --> DDB[(DynamoDB<br/>24h TTL)]
+    HIST --> DDB
+    S3[(S3<br/>physician-curated documents)] -->|upload triggers ingestion| KB
+    SCH[EventBridge nightly] --> EXP[Export Lambda] --> SES[SES research export]
+```
+
+Fully serverless: no server to maintain, conversations expire automatically after 24 hours, and a nightly export sends the day's conversations to the research team, deleting them only after a confirmed send.
+
+## The answer pipeline
+
+Every patient message goes through seven steps. Only two of them call a model; the rest are deterministic code, which is what makes the system testable.
+
+```mermaid
+flowchart LR
+    O[1 Observe<br/>LLM classifier] --> D[2 Decide<br/>rules to contract]
+    D --> R[3 Retrieve<br/>vector search]
+    R --> G[4 Generate<br/>LLM within contract]
+    G --> S[5 Scrub<br/>remove forbidden content]
+    S --> RE[6 Render<br/>fill approved contacts]
+    RE --> V[7 Verify<br/>output matches contract]
+```
+
+- **One decision, made once.** Step 2 turns the classifier's facts into a single contract: what the answer must and must not contain. Everything after it obeys the contract and cannot re-decide.
+- **The model never writes a phone number or a link.** It writes a placeholder, and code fills in only the contacts the contract allows.
+- **Verification is a separate step.** A mismatch between the contract and the rendered answer is logged as a defect and removed.
+
+## Safety and validation
+
+- **Four-tier triage classifier** - ER, clarify-then-ER, soft referral and information - and any classifier error fails safe to ER.
+- On a frozen holdout set never used for tuning: **100% recall on cases requiring an ER referral or an ER clarifying question, 20 of 20**, zero critical misses and a **3.6%** over-escalation rate.
+- **380-question validation bank**, reviewed independently by two physicians, submitted to the hospital's Helsinki ethics committee and approved.
+- Clinical corrections are made in the knowledge base source documents and re-ingested, never patched into prompts, so there is one source of truth for clinical content.
+- PII is scrubbed before anything is stored, input is sanitized and every response passes output guardrails.
+- **800+ automated tests**, including a frozen behaviour test proving the live assistant's answers are unchanged by platform work.
+
+## From one assistant to a platform
+
+Gali started as a low-code prototype, became a FastAPI proof of concept, and was re-architected into the serverless system above. To launch Gali 2 without risking the live study, the backend was refactored to serve several assistants:
+
+```mermaid
+flowchart LR
+    S1[Gali 1 site] -->|project id + secret| API[One API]
+    S2[Gali 2 site] -->|project id + secret| API
+    API --> P1[Gali 1<br/>KB · table · rules]
+    API --> P2[Gali 2<br/>KB · table · stricter rules]
+    API -. unknown or mismatched project .-> X[403]
+```
+
+- Each request names its project in a header and proves it with that project's secret; nothing else selects the project.
+- Each project has its own knowledge base, conversation table, nightly export, decision tree, prompts and contacts.
+- Gali 2's users are minors, so its safety rules are stricter.
+- The research deployment is never touched while the study runs.
+
+<!-- screenshots: add images to assets/ and reference them here -->
