@@ -4,6 +4,13 @@
 
 > The source code is private and belongs to the hospital. This page describes the system, the engineering decisions behind it and its results.
 
+<p align="center">
+  <img src="gali-overview.gif" alt="Overview video" width="85%">
+  <br>
+  <sub><a href="gali-overview.mp4">Watch in full quality</a></sub>
+</p>
+
+
 **Role:** sole engineer - architecture, backend, frontend, infrastructure, security, validation tooling and deployment. Clinical content and rulings by the department's physicians; architecture reviewed with the hospital's software architect.
 
 **Stack:** AWS Bedrock · Claude Sonnet 4.5 with Claude Haiku 4.5 fallback · Bedrock Knowledge Bases · Lambda - Python 3.12 · API Gateway · DynamoDB · S3 · EventBridge · SES · CloudWatch · SAM · React 19 · TypeScript · Vite · Tailwind · AWS Amplify
