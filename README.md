@@ -18,6 +18,12 @@
 | **Gali 2** | In development - a non-diagnostic information assistant for girls and teenagers: puberty, anatomy, the gynecological exam, contraception and STIs |
 | **Shared platform** | One backend serving both assistants, each with its own site, knowledge base, conversations and safety rules |
 
+<p align="center">
+  <img src="gali-desktop.png" alt="Gali opening screen on desktop" width="78%">
+  &nbsp;
+  <img src="gali-mobile.png" alt="Gali opening screen on mobile" width="19%">
+</p>
+
 ## Preliminary clinical results
 
 From the study's preliminary results abstract, *"Feasibility, Usability, and Patient Satisfaction with an AI-Based Digital Assistant for Medical Abortion and Medical Management of Missed Miscarriage: Preliminary Results"*:
@@ -99,4 +105,3 @@ flowchart LR
 - Gali 2's users are minors, so its safety rules are stricter.
 - The research deployment is never touched while the study runs.
 
-<!-- screenshots: add images to assets/ and reference them here -->
