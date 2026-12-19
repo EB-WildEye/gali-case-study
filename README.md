@@ -20,6 +20,12 @@
 
 ---
 
+## The problem it solves
+
+**Every hospital treats differently.** Treatment protocols for medical abortion and missed miscarriage vary from one hospital to another. A Wolfson patient who asks a general-purpose AI will most likely get an answer that does not match her own treatment protocol. Gali answers from the department's own protocols only.
+
+**The challenge is sensitivity.** Gali has to give medical information without diagnosing, and to contain and offer emotional support without crossing the boundaries of treatment. It must also recognise a red flag and send the patient to the ER, never invent a drug, a dose or a phone number, and behave the same way every time so physicians can validate it.
+
 ## By the numbers
 
 | | |
@@ -58,12 +64,6 @@ From the study's preliminary results abstract, *"Feasibility, Usability, and Pat
 The study is ongoing; larger-scale evaluation is planned.
 
 ---
-
-## The problem
-
-**Every hospital treats differently.** Treatment protocols for medical abortion and missed miscarriage vary from one hospital to another. A Wolfson patient who asks a general-purpose AI will most likely get an answer that does not match her own treatment protocol. Gali answers from the department's own protocols only.
-
-**The challenge is sensitivity.** Gali has to give medical information without diagnosing, and to contain and offer emotional support without crossing the boundaries of treatment. It must also recognise a red flag and send the patient to the ER, never invent a drug, a dose or a phone number, and behave the same way every time so physicians can validate it.
 
 ## Architecture
 
