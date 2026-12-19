@@ -14,7 +14,7 @@
 </p>
 
 
-**Role:** co-author of the Gali 1 study, and sole engineer - architecture, backend, frontend, infrastructure, security, validation tooling and deployment. Clinical content and rulings by the department's physicians; architecture reviewed with the hospital's software architect.
+**Role:** co-author of the Gali 1 study, and sole developer - backend, frontend, infrastructure, security, validation tooling and deployment. The system architecture is by the hospital's software architect; clinical content and rulings by the department's physicians.
 
 **Stack:** Serverless RAG on AWS Bedrock · Claude Sonnet 4.5 with Claude Haiku 4.5 fallback · Bedrock Knowledge Bases · Lambda - Python 3.12 · API Gateway · DynamoDB · S3 · EventBridge · SES · CloudWatch · SAM · React 19 · TypeScript · Vite · Tailwind · AWS Amplify
 
@@ -122,7 +122,7 @@ flowchart LR
 
 ## From one assistant to a platform
 
-Gali started as a low-code prototype, became a FastAPI proof of concept, and was re-architected into the serverless system above. To launch Gali 2 without risking the live study, the backend was refactored to serve several assistants:
+Gali started as a low-code prototype, became a FastAPI proof of concept, and was rebuilt on the serverless architecture above. To launch Gali 2 without risking the live study, the backend was refactored to serve several assistants:
 
 ```mermaid
 flowchart LR
