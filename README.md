@@ -1,6 +1,9 @@
-# Gali - a Hebrew medical assistant in a clinical study
+# Gali - Hebrew medical assistants for two research projects
 
-**Gali** is an LLM assistant for the Obstetrics and Gynecology department at Wolfson Medical Center, a public hospital in Israel. It answers patients' questions during home-based medical treatment, in Hebrew, from a knowledge base curated by the department's physicians. It is live in a prospective clinical study, now in its first third.
+**Gali** is a Hebrew LLM medical assistant that answers from a knowledge base curated by physicians. It serves two separate research projects:
+
+- **Gali 1** - a study at the Obstetrics and Gynecology department of Wolfson Medical Center, for women after an induced termination of pregnancy or a missed miscarriage. Live, and in its first third.
+- **Gali 2** - a study for teenage girls, a collaboration between Tel-Hai College, Holon Municipality and Wolfson Medical Center. In development.
 
 > The source code is private and belongs to the hospital. This page describes the system, the engineering decisions behind it and its results.
 
@@ -11,7 +14,7 @@
 </p>
 
 
-**Role:** sole engineer - architecture, backend, frontend, infrastructure, security, validation tooling and deployment. Clinical content and rulings by the department's physicians; architecture reviewed with the hospital's software architect.
+**Role:** co-author of the Gali 1 study, and sole engineer - architecture, backend, frontend, infrastructure, security, validation tooling and deployment. Clinical content and rulings by the department's physicians; architecture reviewed with the hospital's software architect.
 
 **Stack:** AWS Bedrock · Claude Sonnet 4.5 with Claude Haiku 4.5 fallback · Bedrock Knowledge Bases · Lambda - Python 3.12 · API Gateway · DynamoDB · S3 · EventBridge · SES · CloudWatch · SAM · React 19 · TypeScript · Vite · Tailwind · AWS Amplify
 
@@ -33,8 +36,8 @@
 
 | | |
 |---|---|
-| **Gali 1** | In the first third of a Helsinki-approved prospective clinical study, for patients after medical abortion or medical management of missed miscarriage. By the end of the study, 100 patients will have used Gali |
-| **Gali 2** | In development - a non-diagnostic information assistant for girls and teenagers: puberty, anatomy, the gynecological exam, contraception and STIs |
+| **Gali 1** | Wolfson OB/GYN study, for women after an induced termination of pregnancy or a missed miscarriage. In the first third of a Helsinki-approved prospective clinical study; by its end, 100 patients will have used Gali |
+| **Gali 2** | A study for teenage girls by Tel-Hai College, Holon Municipality and Wolfson Medical Center. In development - non-diagnostic information on puberty, anatomy, the gynecological exam, contraception and STIs |
 | **Shared platform** | One backend serving both assistants, each with its own site, knowledge base, conversations and safety rules |
 
 <p align="center">
