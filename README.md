@@ -1,6 +1,6 @@
-# Gali - Hebrew medical assistants for two research projects
+# Gali - a Hebrew health information chatbot for two research projects
 
-**Gali** is a Hebrew LLM medical assistant that answers from a knowledge base curated by physicians. It serves two separate research projects:
+**Gali** is a Hebrew LLM chatbot that gives general health information from a knowledge base curated by physicians. It is a research tool: it does not diagnose, recommend treatment or replace the medical team. It serves two separate research projects:
 
 - **Gali 1** - a study at the Obstetrics and Gynecology department of Wolfson Medical Center, for women after an induced termination of pregnancy or a missed miscarriage. Live, and in its first third.
 - **Gali 2** - a study for teenage girls, a collaboration between Tel-Hai College, Holon Municipality and Wolfson Medical Center. In development.
@@ -24,7 +24,7 @@
 
 **Every hospital treats differently.** Treatment protocols for medical abortion and missed miscarriage vary from one hospital to another. A Wolfson patient who asks a general-purpose AI will most likely get an answer that does not match her own treatment protocol. Gali answers from the department's own protocols only.
 
-**The challenge is sensitivity.** Gali has to give medical information without diagnosing, and to contain and offer emotional support without crossing the boundaries of treatment. It must also recognise a red flag and send the patient to the ER, never invent a drug, a dose or a phone number, and behave the same way every time so physicians can validate it.
+**The challenge is sensitivity.** Gali has to give general information without diagnosing, and to contain and offer emotional support without crossing the boundaries of treatment. It must also recognise a red flag and send the patient to the ER, never invent a drug, a dose or a phone number, and behave the same way every time so physicians can validate it.
 
 ## By the numbers
 
@@ -73,7 +73,7 @@ flowchart LR
     FE -->|HTTPS| API[API Gateway]
     API --> CHAT[Chat Lambda]
     API --> HIST[History Lambda]
-    CHAT --> CLS[Triage classifier<br/>Claude on Bedrock]
+    CHAT --> CLS[Safety classifier<br/>Claude on Bedrock]
     CHAT --> KB[Bedrock Knowledge Base<br/>multilingual embeddings]
     CHAT --> GEN[Answer model<br/>Claude Sonnet, Haiku fallback]
     CHAT --> DDB[(DynamoDB<br/>24h TTL)]
@@ -113,7 +113,7 @@ flowchart LR
 
 ## Safety and validation
 
-- **Four-tier triage classifier** - ER, clarify-then-ER, soft referral and information - and any classifier error fails safe to ER.
+- **Four-tier safety classifier** - ER referral, clarify-then-ER, soft referral and information - and any classifier error fails safe to ER.
 - On a frozen holdout set never used for tuning: **100% recall on cases requiring an ER referral or an ER clarifying question, 20 of 20**, zero critical misses and a **3.6%** over-escalation rate.
 - **380-question validation bank**, reviewed independently by two physicians, submitted to the hospital's Helsinki ethics committee and approved.
 - Clinical corrections are made in the knowledge base source documents and re-ingested, never patched into prompts, so there is one source of truth for clinical content.
