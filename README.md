@@ -1,6 +1,6 @@
 # Gali - a Hebrew medical assistant in a clinical study
 
-**Gali** is an LLM assistant for the Obstetrics and Gynecology department at Wolfson Medical Center, a public hospital in Israel. It answers patients' questions during home-based medical treatment, in Hebrew, from a knowledge base curated by the department's physicians. It is live in an ongoing prospective clinical study.
+**Gali** is an LLM assistant for the Obstetrics and Gynecology department at Wolfson Medical Center, a public hospital in Israel. It answers patients' questions during home-based medical treatment, in Hebrew, from a knowledge base curated by the department's physicians. It is live in a prospective clinical study, now in its first third.
 
 > The source code is private and belongs to the hospital. This page describes the system, the engineering decisions behind it and its results.
 
@@ -17,11 +17,23 @@
 
 ---
 
+## By the numbers
+
+| | |
+|---|---|
+| **100** | patients planned for the clinical study, **37** enrolled at the preliminary report |
+| **380** | validation questions, each reviewed by two physicians |
+| **20 of 20** | holdout cases needing an ER referral or an ER clarifying question caught, **0** critical misses |
+| **3.6%** | over-escalation rate on the holdout |
+| **2** | model calls per patient turn, every other step deterministic code |
+| **24 h** | conversation retention, then automatic deletion |
+| **800+** | automated tests |
+
 ## Status
 
 | | |
 |---|---|
-| **Gali 1** | In a Helsinki-approved prospective clinical study, for patients after medical abortion or medical management of missed miscarriage |
+| **Gali 1** | In the first third of a Helsinki-approved prospective clinical study, for patients after medical abortion or medical management of missed miscarriage. By the end of the study, 100 patients will have used Gali |
 | **Gali 2** | In development - a non-diagnostic information assistant for girls and teenagers: puberty, anatomy, the gynecological exam, contraception and STIs |
 | **Shared platform** | One backend serving both assistants, each with its own site, knowledge base, conversations and safety rules |
 
@@ -46,7 +58,9 @@ The study is ongoing; larger-scale evaluation is planned.
 
 ## The problem
 
-Patients treated at home look for answers in general-purpose chatbots, which can be wrong, unsafe or not suited to their situation. A medical assistant has to do more than answer well: it must recognise a red flag and send the patient to the ER, never invent a drug, a dose or a phone number, and behave the same way every time so physicians can validate it.
+**Every hospital treats differently.** Treatment protocols for medical abortion and missed miscarriage vary from one hospital to another. A Wolfson patient who asks a general-purpose AI will most likely get an answer that does not match her own treatment protocol. Gali answers from the department's own protocols only.
+
+**The challenge is sensitivity.** Gali has to give medical information without diagnosing, and to contain and offer emotional support without crossing the boundaries of treatment. It must also recognise a red flag and send the patient to the ER, never invent a drug, a dose or a phone number, and behave the same way every time so physicians can validate it.
 
 ## Architecture
 
